@@ -1,0 +1,430 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+symbol: XAUUSD
+symbol_suffix: ''
+active_mode: moderate
+trading_modes:
+  safe:
+    name: Safe / Conservative
+    description: High assurance confirmations, capital preservation priority
+    scalping_min_confluence: 65
+    day_trading_min_confluence: 70
+    swing_trading_min_confluence: 75
+    max_risk_per_trade_pct: 0.5
+    max_daily_loss_pct: 3.0
+    max_concurrent_trades: 2
+    max_positions_per_direction: 1
+    max_total_risk_pct: 2.0
+    max_spread_points: 45
+    default_lot_size: 0.01
+    max_lot_size: 0.03
+    max_lot_per_10k: 0.02  # cap grows with balance; risk % does the sizing
+    pullback_tolerance_pct: 0.15
+    min_technical_score: 45
+    max_slippage_points: 35
+    active_sessions:
+    - london
+    - new_york
+    - london_ny_overlap
+    allow_counter_trend: false
+    min_ai_confidence: 0.6
+    regime_strictness: strict
+  moderate:
+    name: Moderate / Calculated Risk
+    description: Balanced risk-reward, active across major sessions, calculated risks
+    scalping_min_confluence: 50
+    day_trading_min_confluence: 55
+    swing_trading_min_confluence: 60
+    min_technical_score: 35
+    max_slippage_points: 60
+    max_risk_per_trade_pct: 1.0
+    max_daily_loss_pct: 5.0
+    max_concurrent_trades: 4
+    max_positions_per_direction: 2
+    max_total_risk_pct: 4.0
+    max_spread_points: 70
+    default_lot_size: 0.02
+    max_lot_size: 0.05
+    max_lot_per_10k: 0.03
+    pullback_tolerance_pct: 0.25
+    active_sessions:
+    - asian
+    - london
+    - new_york
+    - london_ny_overlap
+    allow_counter_trend: false
+    min_ai_confidence: 0.45
+    regime_strictness: adaptive
+  aggressive:
+    name: Aggressive / High Risk
+    description: High frequency trades, active scalping, looser confirmation thresholds
+    scalping_min_confluence: 35
+    day_trading_min_confluence: 40
+    swing_trading_min_confluence: 45
+    min_technical_score: 25
+    max_slippage_points: 100
+    max_risk_per_trade_pct: 1.5
+    max_daily_loss_pct: 8.0
+    max_concurrent_trades: 6
+    max_positions_per_direction: 3
+    max_total_risk_pct: 8.0
+    max_spread_points: 90
+    default_lot_size: 0.03
+    max_lot_size: 0.1
+    max_lot_per_10k: 0.04
+    pullback_tolerance_pct: 0.4
+    active_sessions:
+    - asian
+    - london
+    - new_york
+    - london_ny_overlap
+    allow_counter_trend: true
+    min_ai_confidence: 0.3
+    regime_strictness: permissive
+sessions:
+  asian:
+    start: 00:00
+    end: 08:00
+    enabled: true
+  london:
+    start: 08:00
+    end: '16:00'
+    enabled: true
+  new_york:
+    start: '13:00'
+    end: '21:00'
+    enabled: true
+  london_ny_overlap:
+    start: '13:00'
+    end: '16:00'
+risk:
+  max_risk_per_trade_pct: 3.0
+  max_daily_loss_pct: 5.0
+  max_concurrent_trades: 3
+  min_free_margin_pct: 50.0
+  max_spread_points: 40
+  default_lot_size: 0.01
+  max_lot_size: 0.05
+scalping:
+  # v3 trend-dip scalper (strategies/scalping.py). Backtest, costs included,
+  # M15 Oct 2024 - Nov 2026: 489 trades, +0.11R/trade, PF 1.29, t = 2.5
+  # (2025 +0.14R, 2026 +0.06R). Intraday only: max 6h hold, flat by 20:00 UTC.
+  enabled: true
+  version: '3'            # bump when the rules change: resets the learner's live record
+  timeframes:
+  - M15
+  - H1
+  rsi_period: 2
+  rsi_entry_threshold: 10 # BUY when RSI(2) < 10 in an uptrend, SELL when > 90 in a downtrend
+  d1_ema_fast: 50
+  d1_ema_trend: 200
+  h1_ema_fast: 50
+  h1_ema_trend: 200
+  atr_period: 14
+  atr_sl_multiplier: 2.5
+  risk_reward_ratio: 1.5
+  entry_start_utc: '07:00'
+  entry_end_utc: '20:00'
+  max_hold_minutes: 360
+  flatten_after_utc: '20:00'
+  risk_multiplier: 0.5    # scalps risk half the mode's per-trade risk (thinner edge, more trades)
+  expected_r: 0.10        # backtest expectancy: the learner's prior
+  expected_win_rate: 0.52 # backtest win rate: calibrates the losing-streak breaker
+  learner_gating: true
+  active_sessions: []
+day_trading:
+  # v5 backtest: no edge after costs (E[R] ~ 0). Set true to re-enable.
+  enabled: false
+  timeframes:
+  - H1
+  - M15
+  ema_fast: 20
+  ema_slow: 50
+  ema_trend: 200
+  rsi_period: 14
+  rsi_overbought: 70
+  rsi_oversold: 30
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  bollinger_period: 20
+  bollinger_std: 2
+  atr_period: 14
+  atr_sl_multiplier: 2.0
+  risk_reward_ratio: 2.0
+  min_confluence_score: 70
+  active_sessions:
+  - london
+  - new_york
+swing_trading:
+  # v5 backtest: no edge after costs (E[R] ~ 0). Set true to re-enable.
+  enabled: false
+  timeframes:
+  - D1
+  - H4
+  ema_fast: 20
+  ema_slow: 50
+  ema_trend: 200
+  rsi_period: 14
+  rsi_overbought: 70
+  rsi_oversold: 30
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  atr_period: 14
+  atr_sl_multiplier: 3.0
+  risk_reward_ratio: 3.0
+  min_confluence_score: 75
+  check_interval_hours: 4
+  active_sessions:
+  - asian
+  - london
+  - new_york
+trend_pullback:
+  # Research-validated core strategy (see strategies/trend_pullback.py).
+  # H4 pullback to EMA20 inside a D1 trend; 2 ATR stop; 3 ATR chandelier trail.
+  # Holds for days or weeks by design: the edge is letting winners run.
+  enabled: true
+  timeframes:
+  - H4
+  - D1
+  ema_fast: 20
+  ema_slow: 50
+  d1_ema_fast: 50
+  d1_ema_trend: 200
+  atr_period: 14
+  atr_sl_multiplier: 2.0
+  safety_tp_r: 10.0
+  active_sessions: []
+  expected_r: 0.30        # backtest expectancy (2005-2026): the learner's prior
+  expected_win_rate: 0.40
+  # The learner only sizes down / suspends on statistically significant live
+  # underperformance, so it is safe to leave on (it needs 30+ live trades).
+  learner_gating: true
+trend_pullback_fast:
+  # Same rules as trend_pullback, one frame down: H1 pullback to EMA20 inside
+  # an H4 trend (H4 EMA50/EMA200). Added because trade frequency, not edge per
+  # trade, was the binding constraint on this account's return.
+  #
+  # Backtest 2018-07..2026-11, costs included, vs the H4/D1 original over the
+  # SAME period (scripts/backtest.py):
+  #     H4/D1  : 211 trades,  E[R] 0.351, totR  74.2, maxDD -16.1R,  25 trades/yr
+  #     H1/H4  : 861 trades,  E[R] 0.158, totR 136.1, maxDD -33.1R, 103 trades/yr
+  # Out-of-sample E[R] 0.376 (better than the full-sample 0.158), t = 2.38.
+  #
+  # Run together at risk_multiplier 0.5 the pair returns 16.9R/yr at -25.3R
+  # maxDD (ratio 0.67) vs 8.8R/yr at -16.1R (ratio 0.55) for H4/D1 alone, and
+  # lifts profitable months from 37% to 54%. The two streams are correlated but
+  # not identical, which is where the improvement comes from.
+  enabled: true
+  version: '1'            # bump when the rules change: resets the learner's live record
+  timeframes:
+  - H1
+  - H4
+  ema_fast: 20
+  ema_slow: 50
+  trend_ema_fast: 50      # read on H4 for this variant
+  trend_ema_trend: 200
+  atr_period: 14
+  atr_sl_multiplier: 2.0
+  safety_tp_r: 10.0
+  active_sessions: []
+  risk_multiplier: 0.5    # half risk: thinner per-trade edge, 4x the trades
+  expected_r: 0.158       # backtest expectancy: the learner's prior
+  expected_win_rate: 0.33
+  learner_gating: true
+sr_retest:
+  # The CoffieFX method (strategies/sr_retest.py): H1 engulfing/rejection
+  # candle at an H4 "turning point", with the D1 trend, target = next level.
+  #
+  # VERDICT 2026-12-08 — NO EDGE. Backtest 2018-07..2026-11, costs included:
+  #     as built (max 3R)            614 trades  E[R] -0.018  t -0.27
+  #     "nearest zone" (max 1.5R)    641 trades  E[R] -0.104  t -2.16  <- loses, significantly
+  #     no D1 trend filter          1264 trades  E[R] -0.113  t -2.50  <- loses, significantly
+  #     3+ touch levels only         510 trades  E[R] -0.013  t -0.17
+  # Research only: NOT registered in core/bot.py, so `enabled` has no live effect.
+  enabled: false
+  version: '1'
+  timeframes:
+  - H1
+  - H4
+  swing_n: 2
+  level_lookback_bars: 300
+  level_tolerance_atr: 0.5
+  min_touches: 2
+  touch_tolerance_atr: 0.25
+  sl_buffer_atr: 0.1
+  min_sl_atr: 0.5
+  min_rr: 1.0
+  max_rr: 3.0
+  trend_ema_fast: 50
+  trend_ema_trend: 200
+  require_trend: true
+  atr_period: 14
+  active_sessions: []
+  learner_gating: true
+icc:
+  # Trades By Sci's ICC concept (strategies/icc.py): H4 break of structure,
+  # H1 correction, H1 continuation entry.
+  #
+  # VERDICT 2026-12-08 — NO EDGE AS TAUGHT. Backtest 2018-07..2026-11, costs included:
+  #     fixed 2R / 1.5R / 3R         475/560/402 trades  E[R] -0.079 / -0.036 / -0.097
+  #     + D1 trend filter            284 trades  E[R] +0.044  t 0.52
+  #     + chandelier trail           699 trades  E[R] +0.057  t 0.94
+  #     + D1 trend + trail           361 trades  E[R] +0.117  t 1.33  (OOS +0.20)
+  # Only positive once given the bot's own trend filter and trailing exit, and
+  # even then below the t > 2 bar. Added to the live pair at 0.25-0.5 risk it
+  # raises R/yr (16.9 -> 18.2-19.4) but LOWERS return/drawdown (0.669 -> 0.625-
+  # 0.658) and profitable months (54% -> 48%): monthly R correlates 0.41 with
+  # trend_pullback_fast. Research only: NOT registered in core/bot.py.
+  enabled: false
+  version: '1'
+  timeframes:
+  - H1
+  - H4
+  swing_n: 2
+  max_indication_age: 30
+  min_retrace: 0.382
+  sl_buffer_atr: 0.2
+  min_sl_atr: 0.75
+  max_sl_atr: 6.0
+  risk_reward_ratio: 2.0
+  require_trend: false
+  trend_ema_fast: 50
+  trend_ema_trend: 200
+  atr_period: 14
+  active_sessions: []
+  learner_gating: true
+regime:
+  adx_period: 14
+  adx_trending_threshold: 25
+  adx_strong_trend_threshold: 40
+  atr_lookback_period: 100
+  high_volatility_percentile: 80
+  low_volatility_percentile: 20
+ai:
+  lstm_lookback_candles: 60
+  lstm_prediction_horizon: 5
+  xgboost_feature_count: 50
+  retrain_interval_days: 7
+  min_training_samples: 5000
+  prediction_confidence_threshold: 0.6
+  timeframe: M15
+  label_horizon_bars: 5
+  label_threshold_pct: 0.0018
+  min_promotion_accuracy_margin: 0.0
+  min_balanced_accuracy: 0.4
+  train_n_jobs: 4          # retrain threads; -1 (all cores) made the fans spin every 12h
+news:
+  check_interval_minutes: 5
+  sentiment_decay_hours: 6
+  high_impact_pause_minutes: 30
+  post_event_wait_minutes: 15
+  keywords:
+  - gold
+  - XAUUSD
+  - federal reserve
+  - interest rate
+  - inflation
+  - CPI
+  - NFP
+  - nonfarm
+  - FOMC
+  - dollar
+  - DXY
+  - treasury
+  - geopolitical
+  - war
+  - tariff
+  - recession
+  - employment
+  - GDP
+  - BRICS
+  - de-dollarization
+  - dedollarization
+  - central bank gold
+  - sovereign debt
+  - sanctions
+  - stagflation
+  - yield curve
+  - debt ceiling
+  - quantitative tightening
+  - rate pause
+  - AI bubble
+  - crypto
+  - bitcoin
+  - safe haven demand
+  - PPI
+confluence:
+  technical_weight: 40
+  ai_prediction_weight: 25
+  sentiment_weight: 20
+  regime_weight: 15
+trailing_stop:
+  enabled: true
+  breakeven_trigger_rr: 1.2
+  partial_close_pct: 50
+  atr_trail_multiplier: 2.0
+  trail_only_after_breakeven: true
+  min_step_atr_fraction: 0.1
+  per_strategy:
+    scalping:
+      # Tested as fixed 1.5R target + 2.5 ATR stop: no breakeven, partial or trail.
+      breakeven_trigger_rr: 999
+      partial_close_pct: 0
+      trail_only_after_breakeven: true
+    trend_pullback:
+      # Let winners run: no breakeven jump / partial at 1.2R, trail from bar one.
+      breakeven_trigger_rr: 999
+      partial_close_pct: 0
+      atr_trail_multiplier: 3.0
+      trail_only_after_breakeven: false
+    trend_pullback_fast:
+      # Identical exit management to trend_pullback (the trail IS the edge).
+      breakeven_trigger_rr: 999
+      partial_close_pct: 0
+      atr_trail_multiplier: 3.0
+      trail_only_after_breakeven: false
+    sr_retest:
+      # TCF: fixed target at the next level, stop below the candle. No BE/partial/trail.
+      breakeven_trigger_rr: 999
+      partial_close_pct: 0
+      trail_only_after_breakeven: true
+    icc:
+      breakeven_trigger_rr: 999
+      partial_close_pct: 0
+      trail_only_after_breakeven: true
+telegram:
+  max_alerts_per_minute: 2
+  daily_summary_time: '21:00'
+  include_chart_screenshot: true
+execution:
+  magic_number: 123456
+  use_closed_bars: true
+  max_entry_drift_sl_fraction: 0.35
+  max_min_lot_risk_multiple: 2.0
+  manage_external_positions: false
+  loop_interval_seconds: 30
+guardian:
+  kill_switch_file: KILL_SWITCH
+  max_tick_age_seconds: 300
+  rollover_start_utc: '21:00'
+  rollover_end_utc: '22:00'
+  friday_entry_cutoff_utc: '20:00'
+  drawdown_reduce_pct: 5.0
+  drawdown_suspend_pct: 10.0
+  max_consecutive_losses: 3
+  consecutive_loss_pause_minutes: 90
+smart_exit:
+  enabled: true
+  ai_invalidation_confidence: 0.75
+  ai_invalidation_strategies:
+  - day_trading
+  pre_event_lock_min_r: 0.3
+  pre_event_cut_loss_r: 0.5
+  structural_break_atr: 1.2
+  # H1 noise must not cut an H4 trend trade, and the scalper buys/sells
+  # against short-term structure by design.
+  structural_exit_strategies:
+  - day_trading
+  - swing_trading
+  - unknown
